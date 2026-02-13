@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON SQUAD</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 IRON SQUAD 🔥</h1>
+
+        <div id="registration">
+            <h2>تسجيل اللاعب</h2>
+            <input type="text" id="name" placeholder="اسمك">
+            <input type="number" id="age" placeholder="عمرك">
+            <input type="number" id="height" placeholder="طولك بالسم">
+            <input type="number" id="weight" placeholder="وزنك بالكغم">
+            <input type="number" id="calGoal" placeholder="هدف السعرات اليومي">
+            <select id="goalType">
+                <option value="تنشيف">تنشيف</option>
+                <option value="زيادة عضل">زيادة عضل</option>
+                <option value="تثبيت">تثبيت</option>
+            </select>
+            <button onclick="registerPlayer()">تسجيل</button>
+        </div>
+
+        <div id="daily" style="display:none;">
+            <h2>تسجيل اليوم</h2>
+            <input type="text" id="food" placeholder="اكتب اكلك اليوم">
+            <input type="number" id="exercise" placeholder="عدد دقائق التمرين">
+            <input type="number" id="cardio" placeholder="دقائق الكارديو">
+            <label><input type="checkbox" id="freeMeal"> وجبة فري</label>
+            <button onclick="logDay()">حفظ اليوم</button>
+        </div>
+
+        <div id="leaderboard" style="display:none;">
+            <h2>الترتيب</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الوزن</th>
+                        <th>السعرات</th>
+                        <th>كارديو</th>
+                        <th>نقاط اليوم</th>
+                        <th>مجموع الاسبوع</th>
+                    </tr>
+                </thead>
+                <tbody id="boardBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+body {
+    background-color: #111;
+    color: #f00;
+    font-family: Arial, sans-serif;
+    direction: rtl;
+    text-align: center;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+    border: 2px solid #f00;
+    border-radius: 10px;
+    margin-top: 30px;
+}
+
+input, select, button {
+    padding: 10px;
+    margin: 5px 0;
+    width: 80%;
+    border-radius: 5px;
+    border: none;
+}
+
+button {
+    background-color: #f00;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #f00;
+    padding: 5px;
+}let players = [];
+let dailyLogs = [];
+
+function registerPlayer() {
+    const name = document.getElementById("name").value;
+    const age = document.getElementById("age").value;
+    const height = document.getElementById("height").value;
+    const weight = document.getElementById("weight").value;
+    const calGoal = document.getElementById("calGoal").value;
+    const goalType = document.getElementById("goalType").value;
+
+    if(!name || !age || !height || !weight || !calGoal) {
+        alert("اكمل كل المعلومات");
+        return;
+    }
+
+    players.push({
+        name, age, height, weight, calGoal, goalType,
+        points: 0, weeklyPoints: 0, dailyCalories: 0, dailyCardio: 0
+    });
+
+    document.getElementById("registration").style.display = "none";
+    document.getElementById("daily").style.display = "block";
+    document.getElementById("leaderboard").style.display = "block";
+
+    updateBoard();
+}
+
+function logDay() {
+    const food = document.getElementById("food").value;
+    const exercise = Number(document.getElementById("exercise").value);
+    const cardio = Number(document.getElementById("cardio").value);
+    const freeMeal = document.getElementById("freeMeal").checked;
+
+    const player = players[0]; // حاليا كل واحد يسجل بياناته بس
+    let points = 0;
+
+    // سعرات تقريبية: نفرض كل شيء يساوي 100 سعر
+    let calories = 100;
+
+    if(calories <= player.calGoal) points += 5;
+    else {
+        if(freeMeal) points += 0;
+        else points -= 20;
+    }
+
+    if(exercise > 0) points += 7;
+    if(cardio > 0) points += 10;
+
+    player.dailyCalories = calories;
+    player.dailyCardio = cardio;
+    player.points = points;
+    player.weeklyPoints += points;
+
+    updateBoard();
+
+    alert("تم تسجيل اليوم ✅");
+}
+
+function updateBoard() {
+    const tbody = document.getElementById("boardBody");
+    tbody.innerHTML = "";
+
+    players.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${p.name}</td>
+            <td>${p.weight}</td>
+            <td>${p.dailyCalories}</td>
+            <td>${p.dailyCardio}</td>
+            <td>${p.points}</td>
+            <td>${p.weeklyPoints}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
